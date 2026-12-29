@@ -1,49 +1,66 @@
-/* Theory service worker: everything works offline after the first visit. */
-const VERSION = 'theory-v4';
-const SHELL = [
-  './', 'index.html', 'styles.css?v=3', 'app.js?v=4', 'manifest.webmanifest', 'data/bank.json',
-  'icons/icon-192.png?v=1', 'icons/icon-512.png?v=1', 'icons/apple-touch-icon.png?v=1',
-  'fonts/inter-latin-standard-normal.woff2', 'fonts/inter-latin-ext-standard-normal.woff2', 'fonts/inter-greek-standard-normal.woff2'
+/* Theory service worker: after the first visit everything works without a connection. */
+const VER = '10';
+const SHELL = 'theory-app-' + VER;
+const PICS = 'theory-pictures-1'; // kept from version to version, raise it only when pictures change
+const FILES = [
+  'index.html', 'styles.css?v=' + VER, 'engine.js?v=' + VER, 'app.js?v=' + VER, 'data/bank.json?v=' + VER, 'data/learn.json?v=' + VER, 'manifest.webmanifest',
+  'fonts/sofia-sans-latin.woff2', 'fonts/sofia-sans-latin-ext.woff2', 'fonts/sofia-sans-greek.woff2',
+  'icons/icon-192.png?v=1', 'icons/apple-touch-icon.png?v=1'
 ];
 
 self.addEventListener('install', (event) => {
-  event.waitUntil(caches.open(VERSION).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting()));
+  event.waitUntil(caches.open(SHELL).then((c) => c.addAll(FILES.map((f) => new Request(f, { cache: 'reload' })))).then(() => self.skipWaiting()));
 });
 
 self.addEventListener('activate', (event) => {
   event.waitUntil((async () => {
-    const keys = await caches.keys();
-    await Promise.all(keys.filter((k) => k !== VERSION).map((k) => caches.delete(k)));
+    for (const k of await caches.keys()) if (k !== SHELL && k !== PICS) await caches.delete(k);
     await self.clients.claim();
-    // Warm the picture cache in the background so the whole bank works offline.
-    try {
-      const cache = await caches.open(VERSION);
-      const res = await cache.match('data/bank.json');
-      const bank = res && await res.json();
-      const imgs = bank ? [...new Set(bank.questions.filter((q) => q.img).map((q) => 'img/' + q.img))] : [];
-      for (let i = 0; i < imgs.length; i += 12) {
-        await Promise.all(imgs.slice(i, i + 12).map(async (u) => {
-          if (!(await cache.match(u))) { try { await cache.add(u); } catch (_) {} }
-        }));
-      }
-    } catch (_) {}
   })());
 });
 
-self.addEventListener('fetch', (event) => {
-  const req = event.request;
-  if (req.method !== 'GET') return;
-  const url = new URL(req.url);
-  if (url.origin !== self.location.origin) return;
+/* The page asks for this once it is up and running, so the pictures never slow down the first screen. */
+let filling = false;
+async function fill() {
+  if (filling) return; filling = true;
+  try {
+    const shell = await caches.open(SHELL), cache = await caches.open(PICS);
+    const res = await shell.match('data/learn.json?v=' + VER);
+    const names = res ? Object.keys((await res.json()).pics) : [];
+    const have = new Set((await cache.keys()).map((r) => new URL(r.url).pathname.split('/').pop()));
+    const want = names.map((n) => n + '.webp').filter((n) => !have.has(n));
+    for (let i = 0; i < want.length; i += 6) {
+      await Promise.all(want.slice(i, i + 6).map((n) => cache.add('img/' + n).catch(() => {})));
+    }
+  } catch (_) {}
+  filling = false;
+}
+self.addEventListener('message', (event) => { if (event.data === 'pictures') event.waitUntil(fill()); });
 
-  if (req.mode === 'navigate') {
-    event.respondWith(fetch(req.url, { cache: 'no-store', credentials: 'same-origin' }).then((res) => {
-      const copy = res.clone(); caches.open(VERSION).then((c) => c.put('index.html', copy)); return res;
-    }).catch(() => caches.match('index.html')));
-    return;
-  }
-  event.respondWith(caches.match(req).then((hit) => hit || fetch(req).then((res) => {
-    if (res.ok) { const copy = res.clone(); caches.open(VERSION).then((c) => c.put(req, copy)); }
+const later = (ms) => new Promise((ok) => setTimeout(ok, ms));
+
+/* Pages: the newest version if the network answers quickly, otherwise the saved one, so a weak signal never means a blank screen. */
+async function page(request) {
+  const cache = await caches.open(SHELL), saved = await cache.match('index.html');
+  const fresh = fetch(request.url.split('#')[0], { cache: 'no-store', credentials: 'same-origin' }).then(async (res) => {
+    if (res.ok) await cache.put('index.html', res.clone());
     return res;
-  })));
+  });
+  if (!saved) return fresh;
+  fresh.catch(() => {});
+  const res = await Promise.race([fresh.catch(() => null), later(2500).then(() => null)]);
+  return res && res.ok ? res : saved;
+}
+async function file(request, name) {
+  const hit = await caches.match(request);
+  if (hit) return hit;
+  const res = await fetch(request);
+  if (res.ok) { const copy = res.clone(); const c = await caches.open(name); c.put(request, copy); }
+  return res;
+}
+self.addEventListener('fetch', (event) => {
+  const req = event.request, url = new URL(req.url);
+  if (req.method !== 'GET' || url.origin !== self.location.origin) return;
+  if (req.mode === 'navigate') event.respondWith(page(req));
+  else event.respondWith(file(req, url.pathname.includes('/img/') ? PICS : SHELL));
 });
