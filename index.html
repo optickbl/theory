@@ -31,7 +31,7 @@
     // Set the look before anything is drawn, so the app never flashes the wrong one.
     try { var th = JSON.parse(localStorage.getItem('theory.theme') || '"auto"'); if (th !== 'auto') document.documentElement.dataset.theme = th; } catch (e) {}
   </script>
-  <link rel="stylesheet" href="styles.css?v=10">
+  <link rel="stylesheet" href="styles.css?v=11">
 </head>
 <body class="boot">
   <main id="view" class="view"></main>
@@ -39,7 +39,7 @@
   <div id="sheet" class="sheet" hidden></div>
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
   <noscript><p style="padding:40px;text-align:center">Theory needs JavaScript.</p></noscript>
-  <script src="engine.js?v=10" defer></script>
-  <script src="app.js?v=10" defer></script>
+  <script src="engine.js?v=11" defer></script>
+  <script src="app.js?v=11" defer></script>
 </body>
 </html>

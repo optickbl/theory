@@ -1,5 +1,5 @@
 /* Theory service worker: after the first visit everything works without a connection. */
-const VER = '10';
+const VER = '11';
 const SHELL = 'theory-app-' + VER;
 const PICS = 'theory-pictures-1'; // kept from version to version, raise it only when pictures change
 const FILES = [

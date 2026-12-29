@@ -3,7 +3,7 @@
 (() => {
   'use strict';
   const E = window.Engine;
-  const VER = '10';
+  const VER = '11';
   const DEFAULT_TEST = '2027-01-15';
 
   /* ---------- storage ---------- */
@@ -287,7 +287,7 @@
         <div class="meter"><i class="l3" style="width:100%"></i></div>
         <button class="btn quiet" data-do="ahead">Do a bit more</button></section>${mockRow(p)}`;
     }
-    const head = [p.newLeft ? `${p.newLeft} new` : '', p.due ? `${p.due} to review` : '', !p.newLeft && !p.due ? `${p.lap} shaky ones to fix` : ''].filter(Boolean).join(', ');
+    const head = [p.newLeft ? `${p.newLeft} new${p.due ? '' : ' questions'}` : '', p.due ? `${p.due}${p.newLeft ? '' : ' questions'} to review` : '', !p.newLeft && !p.due ? `${p.lap} shaky ones to fix` : ''].filter(Boolean).join(', ');
     return `<section class="card plan">
       <div class="split"><h2>${p.done ? 'Left today' : 'Today\'s plan'}</h2><span class="sub num">${p.done ? `${p.done} of ${p.total} done` : ''}</span></div>
       <p class="sub">${esc(head.charAt(0).toUpperCase() + head.slice(1))}, ${minutes(p.newLeft, p.due + p.lap)}.</p>
@@ -849,7 +849,7 @@
       KEYS.forEach((k) => { if (d[k] != null) store.set(k, d[k]); else store.del(k); });
       ses = null; readProgress(); setTheme(store.get('theme', 'auto')); closeSheet(true); toast('Progress restored'); go('', true);
     },
-    reset: () => ask('Start from zero?', 'This deletes every answer, streak of reviews and mock exam on this phone. It can\'t be undone.', 'Delete everything', () => {
+    reset: () => ask('Start from zero?', 'This deletes every answer, review and mock exam on this phone. It can\'t be undone.', 'Delete everything', () => {
       ['stats', 'cal', 'pace', 'begin', 'days', 'mocks', 'lastResult', 'exam', 'session', 'last', 'look', 'nums', 'odd', 'passed'].forEach((k) => store.del(k));
       ses = null; readProgress(); go('', true); toast('Everything is cleared');
     }, true)
@@ -868,6 +868,7 @@
     if (n >= 0 && e.key.length === 1) { const o = $$('button.opt[data-do="answer"],button.opt[data-do="mark"]', view)[n]; if (o) o.click(); }
     else if (e.key === 'Enter' && e.target.tagName !== 'BUTTON' && e.target.tagName !== 'A') { const b = $('.foot:not([hidden]) .btn:last-child', view); if (b) b.click(); }
   });
+  document.addEventListener('touchstart', () => {}, { passive: true }); // lets buttons show their pressed look on iPhone
   addEventListener('hashchange', route);
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && bank && sheet.hidden && path === '') renderToday(window.scrollY); });
 

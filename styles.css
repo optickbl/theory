@@ -60,6 +60,7 @@ body::before { content: ""; position: fixed; inset: 0 0 auto 0; height: var(--sa
 body.boot { background: var(--night); }
 body.boot .tabs { display: none; }
 button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; text-align: inherit; }
+button, .tabs, .row, .lane, .scene { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
 a { color: inherit; text-decoration: none; }
 h1, h2, h3, p, ul, ol { margin: 0; padding: 0; }
 ul, ol { list-style: none; }
