@@ -5,41 +5,46 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Theory</title>
   <meta name="description" content="Trainer for the Greek driving theory test, category B, with a reason behind every answer.">
-  <meta name="color-scheme" content="light dark">
-  <meta name="theme-color" content="#12171C">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#000000">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="Theory">
   <meta name="format-detection" content="telephone=no">
   <link rel="manifest" href="manifest.webmanifest">
-  <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png?v=1">
-  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=1">
-  <link rel="apple-touch-startup-image" media="(device-width: 440px) and (device-height: 956px) and (-webkit-device-pixel-ratio: 3)" href="splash/1320x2868.png">
-  <link rel="apple-touch-startup-image" media="(device-width: 430px) and (device-height: 932px) and (-webkit-device-pixel-ratio: 3)" href="splash/1290x2796.png">
-  <link rel="apple-touch-startup-image" media="(device-width: 428px) and (device-height: 926px) and (-webkit-device-pixel-ratio: 3)" href="splash/1284x2778.png">
-  <link rel="apple-touch-startup-image" media="(device-width: 420px) and (device-height: 912px) and (-webkit-device-pixel-ratio: 3)" href="splash/1260x2736.png">
-  <link rel="apple-touch-startup-image" media="(device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 3)" href="splash/1242x2688.png">
-  <link rel="apple-touch-startup-image" media="(device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 2)" href="splash/828x1792.png">
-  <link rel="apple-touch-startup-image" media="(device-width: 402px) and (device-height: 874px) and (-webkit-device-pixel-ratio: 3)" href="splash/1206x2622.png">
-  <link rel="apple-touch-startup-image" media="(device-width: 393px) and (device-height: 852px) and (-webkit-device-pixel-ratio: 3)" href="splash/1179x2556.png">
-  <link rel="apple-touch-startup-image" media="(device-width: 390px) and (device-height: 844px) and (-webkit-device-pixel-ratio: 3)" href="splash/1170x2532.png">
-  <link rel="apple-touch-startup-image" media="(device-width: 375px) and (device-height: 812px) and (-webkit-device-pixel-ratio: 3)" href="splash/1125x2436.png">
-  <link rel="apple-touch-startup-image" media="(device-width: 375px) and (device-height: 667px) and (-webkit-device-pixel-ratio: 2)" href="splash/750x1334.png">
-  <link rel="preload" href="fonts/sofia-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <script>
-    // Set the look before anything is drawn, so the app never flashes the wrong one.
-    try { var th = JSON.parse(localStorage.getItem('theory.theme') || '"auto"'); if (th !== 'auto') document.documentElement.dataset.theme = th; } catch (e) {}
-  </script>
-  <link rel="stylesheet" href="styles.css?v=11">
+  <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png?v=2">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=2">
+  <link rel="apple-touch-startup-image" media="(device-width: 440px) and (device-height: 956px) and (-webkit-device-pixel-ratio: 3)" href="splash/1320x2868.png?v=2">
+  <link rel="apple-touch-startup-image" media="(device-width: 430px) and (device-height: 932px) and (-webkit-device-pixel-ratio: 3)" href="splash/1290x2796.png?v=2">
+  <link rel="apple-touch-startup-image" media="(device-width: 428px) and (device-height: 926px) and (-webkit-device-pixel-ratio: 3)" href="splash/1284x2778.png?v=2">
+  <link rel="apple-touch-startup-image" media="(device-width: 420px) and (device-height: 912px) and (-webkit-device-pixel-ratio: 3)" href="splash/1260x2736.png?v=2">
+  <link rel="apple-touch-startup-image" media="(device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 3)" href="splash/1242x2688.png?v=2">
+  <link rel="apple-touch-startup-image" media="(device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 2)" href="splash/828x1792.png?v=2">
+  <link rel="apple-touch-startup-image" media="(device-width: 402px) and (device-height: 874px) and (-webkit-device-pixel-ratio: 3)" href="splash/1206x2622.png?v=2">
+  <link rel="apple-touch-startup-image" media="(device-width: 393px) and (device-height: 852px) and (-webkit-device-pixel-ratio: 3)" href="splash/1179x2556.png?v=2">
+  <link rel="apple-touch-startup-image" media="(device-width: 390px) and (device-height: 844px) and (-webkit-device-pixel-ratio: 3)" href="splash/1170x2532.png?v=2">
+  <link rel="apple-touch-startup-image" media="(device-width: 375px) and (device-height: 812px) and (-webkit-device-pixel-ratio: 3)" href="splash/1125x2436.png?v=2">
+  <link rel="apple-touch-startup-image" media="(device-width: 375px) and (device-height: 667px) and (-webkit-device-pixel-ratio: 2)" href="splash/750x1334.png?v=2">
+  <link rel="preload" href="fonts/flex-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="styles.css?v=12">
 </head>
 <body class="boot">
+  <canvas id="world" aria-hidden="true"></canvas>
   <main id="view" class="view"></main>
-  <nav id="tabs" class="tabs" aria-label="Sections"></nav>
+  <nav id="dock" class="dock" aria-label="Sections"></nav>
   <div id="sheet" class="sheet" hidden></div>
+  <div id="film" data-do="skip"><h1></h1><button class="tongue" data-do="skip">Skip</button></div>
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <div id="say" class="vh" role="status"></div>
+  <div class="bootmark" aria-hidden="true"><i></i></div>
   <noscript><p style="padding:40px;text-align:center">Theory needs JavaScript.</p></noscript>
-  <script src="engine.js?v=11" defer></script>
-  <script src="app.js?v=11" defer></script>
+  <script src="engine.js?v=12" defer></script>
+  <script src="shaders.js?v=12" defer></script>
+  <script src="leds.js?v=12" defer></script>
+  <script src="world.js?v=12" defer></script>
+  <script src="sound.js?v=12" defer></script>
+  <script src="rigs.js?v=12" defer></script>
+  <script src="app.js?v=12" defer></script>
 </body>
 </html>
